@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>保單管理系統</title>
+        <link rel="stylesheet" href="style.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        />
+    </head>
+    <body>
+        <div class="app">
+            <!-- 導航欄 -->
+            <nav class="navbar">
+                <div class="nav-container">
+                    <h1 class="nav-title">
+                        <i class="fas fa-shield-alt"></i>
+                        保單管理系統
+                    </h1>
+                    <div class="nav-menu">
+                        <button
+                            class="nav-btn active"
+                            onclick="showPage('dashboard')"
+                        >
+                            <i class="fas fa-chart-dashboard"></i>
+                            儀表板
+                        </button>
+                        <button class="nav-btn" onclick="showPage('policies')">
+                            <i class="fas fa-file-contract"></i>
+                            保單管理
+                        </button>
+                        <button class="nav-btn" onclick="showPage('summary')">
+                            <i class="fas fa-chart-pie"></i>
+                            保障統計
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 主要內容區 -->
+            <main class="main-content">
+                <!-- 儀表板頁面 -->
+                <div id="dashboard-page" class="page active">
+                    <div class="page-header">
+                        <h2>保單總覽</h2>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-contract"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="total-policies">0</h3>
+                                <p>總保單數</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="total-coverage">NT$ 0</h3>
+                                <p>總保障金額</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="active-policies">0</h3>
+                                <p>有效保單</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="expiring-soon">0</h3>
+                                <p>即將到期</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 保單管理頁面 -->
+                <div id="policies-page" class="page">
+                    <div class="page-header">
+                        <h2>保單管理</h2>
+                        <button
+                            class="btn btn-primary"
+                            onclick="showPolicyForm()"
+                        >
+                            <i class="fas fa-plus"></i>
+                            新增保單
+                        </button>
+                    </div>
+                    <div class="policies-container">
+                        <div id="policies-list" class="policies-grid">
+                            <!-- 保單列表將在這裡動態生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 保障統計頁面 -->
+                <div id="summary-page" class="page">
+                    <div class="page-header">
+                        <h2>保障統計分析</h2>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <h3>保障類型分布</h3>
+                                <div
+                                    id="coverage-distribution"
+                                    class="chart-container"
+                                >
+                                    <!-- 圖表內容 -->
+                                </div>
+                            </div>
+                            <div class="summary-card">
+                                <h3>年繳保費統計</h3>
+                                <div id="premium-stats" class="stats-list">
+                                    <!-- 統計內容 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 保單表單彈窗 -->
+            <div id="policy-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">新增保單</h3>
+                        <button class="close-btn" onclick="closePolicyModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- 步驟指示器 -->
+                        <div class="steps-indicator">
+                            <div class="step active" data-step="1">
+                                <div class="step-number">1</div>
+                                <div class="step-label">基本資訊</div>
+                            </div>
+                            <div class="step" data-step="2">
+                                <div class="step-number">2</div>
+                                <div class="step-label">受益人</div>
+                            </div>
+                            <div class="step" data-step="3">
+                                <div class="step-number">3</div>
+                                <div class="step-label">保障項目</div>
+                            </div>
+                        </div>
+
+                        <!-- 表單內容 -->
+                        <form id="policy-form" class="policy-form">
+                            <!-- 步驟1: 基本資訊 -->
+                            <div class="form-step active" data-step="1">
+                                <div class="form-section">
+                                    <h4>保單基本資訊</h4>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="company"
+                                                >保險公司 *</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="company"
+                                                name="company"
+                                                required
+                                                list="company-list"
+                                                placeholder="請輸入或選擇保險公司"
+                                            />
+                                            <datalist id="company-list">
+                                                <option
+                                                    value="國泰人壽"
+                                                ></option>
+                                                <option
+                                                    value="富邦人壽"
+                                                ></option>
+                                                <option
+                                                    value="新光人壽"
+                                                ></option>
+                                                <option
+                                                    value="南山人壽"
+                                                ></option>
+                                                <option
+                                                    value="中國信託人壽"
+                                                ></option>
+                                                <option
+                                                    value="台灣人壽"
+                                                ></option>
+                                                <option
+                                                    value="全球人壽"
+                                                ></option>
+                                                <option
+                                                    value="第一金人壽"
+                                                ></option>
+                                            </datalist>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="policyName"
+                                                >保單名稱 *</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="policyName"
+                                                name="policyName"
+                                                required
+                                                placeholder="請輸入保單名稱"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="policyNumber"
+                                                >保單號碼 *</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="policyNumber"
+                                                name="policyNumber"
+                                                required
+                                                placeholder="請輸入保單號碼"
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="contractType"
+                                                >契約類型 *</label
+                                            >
+                                            <select
+                                                id="contractType"
+                                                name="contractType"
+                                                required
+                                                onchange="toggleMainPolicy()"
+                                            >
+                                                <option value="main">
+                                                    主約
+                                                </option>
+                                                <option value="rider">
+                                                    附約
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="form-row"
+                                        id="main-policy-row"
+                                        style="display: none"
+                                    >
+                                        <div class="form-group">
+                                            <label for="linkedMainPolicy"
+                                                >關聯主約 *</label
+                                            >
+                                            <select
+                                                id="linkedMainPolicy"
+                                                name="linkedMainPolicy"
+                                            >
+                                                <option value="">
+                                                    請選擇主約保單
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="effectiveDate"
+                                                >保單生效日 *</label
+                                            >
+                                            <input
+                                                type="date"
+                                                id="effectiveDate"
+                                                name="effectiveDate"
+                                                required
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="agentName"
+                                                >業務員姓名</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="agentName"
+                                                name="agentName"
+                                                placeholder="請輸入業務員姓名"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="coverageAmount"
+                                                >保障金額 *</label
+                                            >
+                                            <input
+                                                type="number"
+                                                id="coverageAmount"
+                                                name="coverageAmount"
+                                                required
+                                                min="0"
+                                                placeholder="請輸入保障金額"
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="annualPremium"
+                                                >年繳保費 *</label
+                                            >
+                                            <input
+                                                type="number"
+                                                id="annualPremium"
+                                                name="annualPremium"
+                                                required
+                                                min="0"
+                                                placeholder="請輸入年繳保費"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="paymentFrequency"
+                                                >繳費頻率 *</label
+                                            >
+                                            <select
+                                                id="paymentFrequency"
+                                                name="paymentFrequency"
+                                                required
+                                            >
+                                                <option value="年繳">
+                                                    年繳
+                                                </option>
+                                                <option value="半年繳">
+                                                    半年繳
+                                                </option>
+                                                <option value="季繳">
+                                                    季繳
+                                                </option>
+                                                <option value="月繳">
+                                                    月繳
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="paymentPeriod"
+                                                >繳費年期 *</label
+                                            >
+                                            <select
+                                                id="paymentPeriod"
+                                                name="paymentPeriod"
+                                                required
+                                                onchange="toggleCustomPayment()"
+                                            >
+                                                <option value="終身">
+                                                    終身
+                                                </option>
+                                                <option value="10年">
+                                                    10年
+                                                </option>
+                                                <option value="15年">
+                                                    15年
+                                                </option>
+                                                <option value="20年">
+                                                    20年
+                                                </option>
+                                                <option value="25年">
+                                                    25年
+                                                </option>
+                                                <option value="30年">
+                                                    30年
+                                                </option>
+                                                <option value="custom">
+                                                    自訂
+                                                </option>
+                                            </select>
+                                            <input
+                                                type="text"
+                                                id="customPaymentPeriod"
+                                                name="customPaymentPeriod"
+                                                style="
+                                                    display: none;
+                                                    margin-top: 5px;
+                                                "
+                                                placeholder="請輸入年期"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="coveragePeriodType"
+                                                >保障期間類型 *</label
+                                            >
+                                            <select
+                                                id="coveragePeriodType"
+                                                name="coveragePeriodType"
+                                                required
+                                                onchange="toggleCoveragePeriod()"
+                                            >
+                                                <option value="lifetime">
+                                                    終身
+                                                </option>
+                                                <option value="years">
+                                                    定期(年)
+                                                </option>
+                                                <option value="age">
+                                                    保障至幾歲
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div
+                                            class="form-group"
+                                            id="coverage-period-value"
+                                            style="display: none"
+                                        >
+                                            <label
+                                                for="coveragePeriodValue"
+                                                id="coverage-period-label"
+                                                >保障年期/歲數</label
+                                            >
+                                            <input
+                                                type="number"
+                                                id="coveragePeriodValue"
+                                                name="coveragePeriodValue"
+                                                min="1"
+                                                placeholder="請輸入數值"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <h4>被保險人資訊</h4>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>常用被保險人</label>
+                                            <div class="saved-persons-controls">
+                                                <select
+                                                    id="savedPersons"
+                                                    onchange="loadSavedPerson()"
+                                                >
+                                                    <option value="">
+                                                        選擇常用被保險人
+                                                    </option>
+                                                </select>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm"
+                                                    onclick="saveCurrentPerson()"
+                                                >
+                                                    儲存目前資料
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="insuredName"
+                                                >被保險人姓名 *</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="insuredName"
+                                                name="insuredName"
+                                                required
+                                                placeholder="請輸入被保險人姓名"
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="insuredIdNumber"
+                                                >身分證字號</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="insuredIdNumber"
+                                                name="insuredIdNumber"
+                                                placeholder="請輸入身分證字號"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="insuredBirthday"
+                                                >出生日期 *</label
+                                            >
+                                            <input
+                                                type="date"
+                                                id="insuredBirthday"
+                                                name="insuredBirthday"
+                                                required
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="insuredGender"
+                                                >性別 *</label
+                                            >
+                                            <select
+                                                id="insuredGender"
+                                                name="insuredGender"
+                                                required
+                                            >
+                                                <option value="男">男</option>
+                                                <option value="女">女</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="insuredPhone"
+                                                >聯絡電話</label
+                                            >
+                                            <input
+                                                type="tel"
+                                                id="insuredPhone"
+                                                name="insuredPhone"
+                                                placeholder="請輸入聯絡電話"
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="insuredAddress"
+                                                >地址</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="insuredAddress"
+                                                name="insuredAddress"
+                                                placeholder="請輸入地址"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <h4>要保人資訊</h4>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    id="sameAsInsured"
+                                                    onchange="copySameAsInsured()"
+                                                />
+                                                同被保險人
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="proposerName"
+                                                >要保人姓名 *</label
+                                            >
+                                            <input
+                                                type="text"
+                                                id="proposerName"
+                                                name="proposerName"
+                                                required
+                                                placeholder="請輸入要保人姓名"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 步驟2: 受益人設定 -->
+                            <div class="form-step" data-step="2">
+                                <div class="form-section">
+                                    <h4>受益人設定</h4>
+                                    <div class="beneficiary-type-selector">
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="beneficiaryType"
+                                                value="equal"
+                                                checked
+                                                onchange="updateBeneficiaryType()"
+                                            />
+                                            均分制
+                                        </label>
+                                        <label>
+                                            <input
+                                                type="radio"
+                                                name="beneficiaryType"
+                                                value="priority"
+                                                onchange="updateBeneficiaryType()"
+                                            />
+                                            順位制
+                                        </label>
+                                    </div>
+                                    <div
+                                        id="beneficiaries-list"
+                                        class="beneficiaries-container"
+                                    >
+                                        <!-- 受益人列表將在這裡動態生成 -->
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        onclick="addBeneficiary()"
+                                    >
+                                        <i class="fas fa-plus"></i>
+                                        新增受益人
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 步驟3: 保障項目設定 -->
+                            <div class="form-step" data-step="3">
+                                <div class="form-section">
+                                    <h4>給付明細設定</h4>
+
+                                    <!-- 預設項目模板 -->
+                                    <div class="coverage-templates">
+                                        <div
+                                            class="template-category"
+                                            data-category="壽險"
+                                        >
+                                            <div
+                                                class="category-header"
+                                                onclick="toggleCategory('壽險')"
+                                            >
+                                                <i
+                                                    class="fas fa-heart category-icon"
+                                                ></i>
+                                                <span>壽險保障</span>
+                                                <i
+                                                    class="fas fa-chevron-down toggle-icon"
+                                                ></i>
+                                                <span class="item-count"
+                                                    >已選
+                                                    <span id="life-count"
+                                                        >0</span
+                                                    >
+                                                    項</span
+                                                >
+                                            </div>
+                                            <div class="category-content">
+                                                <div class="coverage-item">
+                                                    <span>身故保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="壽險"
+                                                            data-item="身故保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="coverage-item">
+                                                    <span>全殘保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="壽險"
+                                                            data-item="全殘保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="template-category"
+                                            data-category="意外"
+                                        >
+                                            <div
+                                                class="category-header"
+                                                onclick="toggleCategory('意外')"
+                                            >
+                                                <i
+                                                    class="fas fa-exclamation-triangle category-icon"
+                                                ></i>
+                                                <span>意外保障</span>
+                                                <i
+                                                    class="fas fa-chevron-down toggle-icon"
+                                                ></i>
+                                                <span class="item-count"
+                                                    >已選
+                                                    <span id="accident-count"
+                                                        >0</span
+                                                    >
+                                                    項</span
+                                                >
+                                            </div>
+                                            <div class="category-content">
+                                                <div class="coverage-item">
+                                                    <span>意外身故保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="意外"
+                                                            data-item="意外身故保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="coverage-item">
+                                                    <span>意外殘廢保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="意外"
+                                                            data-item="意外殘廢保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="template-category"
+                                            data-category="醫療"
+                                        >
+                                            <div
+                                                class="category-header"
+                                                onclick="toggleCategory('醫療')"
+                                            >
+                                                <i
+                                                    class="fas fa-hospital category-icon"
+                                                ></i>
+                                                <span>醫療保障</span>
+                                                <i
+                                                    class="fas fa-chevron-down toggle-icon"
+                                                ></i>
+                                                <span class="item-count"
+                                                    >已選
+                                                    <span id="medical-count"
+                                                        >0</span
+                                                    >
+                                                    項</span
+                                                >
+                                            </div>
+                                            <div class="category-content">
+                                                <div class="coverage-item">
+                                                    <span>住院日額</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="醫療"
+                                                            data-item="住院日額"
+                                                            data-unit="每日"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >每日</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="coverage-item">
+                                                    <span>手術費用</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="醫療"
+                                                            data-item="手術費用"
+                                                            data-unit="每次"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >每次</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="coverage-item">
+                                                    <span>門診費用</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="醫療"
+                                                            data-item="門診費用"
+                                                            data-unit="每月"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >每月</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="template-category"
+                                            data-category="重疾"
+                                        >
+                                            <div
+                                                class="category-header"
+                                                onclick="toggleCategory('重疾')"
+                                            >
+                                                <i
+                                                    class="fas fa-heartbeat category-icon"
+                                                ></i>
+                                                <span>重大疾病</span>
+                                                <i
+                                                    class="fas fa-chevron-down toggle-icon"
+                                                ></i>
+                                                <span class="item-count"
+                                                    >已選
+                                                    <span id="critical-count"
+                                                        >0</span
+                                                    >
+                                                    項</span
+                                                >
+                                            </div>
+                                            <div class="category-content">
+                                                <div class="coverage-item">
+                                                    <span>重大疾病保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="重疾"
+                                                            data-item="重大疾病保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="coverage-item">
+                                                    <span>癌症保險金</span>
+                                                    <div class="item-controls">
+                                                        <input
+                                                            type="number"
+                                                            data-category="重疾"
+                                                            data-item="癌症保險金"
+                                                            data-unit="元"
+                                                            placeholder="金額"
+                                                            min="0"
+                                                            onchange="updateCoverageItem(this)"
+                                                        />
+                                                        <span class="unit"
+                                                            >元</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 自訂項目 -->
+                                    <div class="custom-coverage-section">
+                                        <h5>自訂給付項目</h5>
+                                        <div class="custom-item-form">
+                                            <input
+                                                type="text"
+                                                id="customItemName"
+                                                placeholder="項目名稱"
+                                            />
+                                            <input
+                                                type="number"
+                                                id="customItemAmount"
+                                                placeholder="金額"
+                                                min="0"
+                                            />
+                                            <select id="customItemUnit">
+                                                <option value="元">元</option>
+                                                <option value="每日">
+                                                    每日
+                                                </option>
+                                                <option value="每月">
+                                                    每月
+                                                </option>
+                                                <option value="每次">
+                                                    每次
+                                                </option>
+                                                <option value="最高">
+                                                    最高
+                                                </option>
+                                            </select>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm"
+                                                onclick="addCustomItem()"
+                                            >
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 已選擇項目摘要 -->
+                                    <div class="selected-items-summary">
+                                        <h5>已選擇項目摘要</h5>
+                                        <div
+                                            id="coverage-summary"
+                                            class="coverage-summary-list"
+                                        >
+                                            <!-- 摘要內容將在這裡動態生成 -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="form-actions">
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                onclick="closePolicyModal()"
+                            >
+                                取消
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="prev-btn"
+                                onclick="prevStep()"
+                                style="display: none"
+                            >
+                                上一步
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                id="next-btn"
+                                onclick="nextStep()"
+                            >
+                                下一步
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                id="submit-btn"
+                                onclick="submitPolicy()"
+                                style="display: none"
+                            >
+                                儲存保單
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 保單詳情彈窗 -->
+            <div id="policy-detail-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>保單詳情</h3>
+                        <button
+                            class="close-btn"
+                            onclick="closePolicyDetailModal()"
+                        >
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="policy-detail-content">
+                            <!-- 保單詳情內容將在這裡動態生成 -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            onclick="closePolicyDetailModal()"
+                        >
+                            關閉
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            onclick="editPolicy()"
+                        >
+                            編輯保單
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            onclick="deletePolicy()"
+                        >
+                            刪除保單
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="data.js"></script>
+        <script src="script.js"></script>
+    </body>
+</html>
