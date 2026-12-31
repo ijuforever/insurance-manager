@@ -4,3 +4,6 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Taste Skill 檢查畫面時產生的截圖和報告
+.taste-skill/
